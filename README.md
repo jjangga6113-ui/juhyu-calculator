@@ -29,6 +29,8 @@
 ## 파일
 
 - `index.html` — 앱 전체(HTML·CSS·JS·구조화 데이터 포함)
+- `robots.txt`, `sitemap.xml` — 검색 노출용
+- `test-logic.py` — 계산 로직 검증 스크립트(19개 항목)
 - `README.md` — 이 문서
 
 ## 로컬 확인
@@ -36,6 +38,7 @@
 ```bash
 python3 -m http.server 8000
 # http://localhost:8000
+python3 test-logic.py   # 계산 로직 검증
 ```
 
 ## 배포 방법

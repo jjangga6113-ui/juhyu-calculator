@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://jjangga6113-ui.github.io/juhyu-calculator/sitemap.xml

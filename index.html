@@ -224,8 +224,8 @@
         <span class="unit">원</span>
       </div>
       <div class="quick">
-        <button type="button" data-wage="10320">2026 최저임금</button>
-        <button type="button" data-wage="10700">2027 최저임금</button>
+        <button type="button" data-wage="10320" data-year="2026">2026 최저임금</button>
+        <button type="button" data-wage="10700" data-year="2027">2027 최저임금</button>
         <button type="button" data-wage="12000">12,000원</button>
         <button type="button" data-wage="15000">15,000원</button>
       </div>
@@ -258,6 +258,7 @@
 
   <section class="card results" aria-labelledby="res-h" aria-live="polite">
     <h2 id="res-h">계산 결과 <small id="year-note">2026년 기준</small></h2>
+    <noscript><div class="notice warn"><div>이 계산기는 브라우저에서 바로 계산합니다. JavaScript를 켜면 결과가 표시됩니다. 2026년 최저임금은 시급 10,320원, 2027년은 10,700원입니다.</div></div></noscript>
 
     <div class="top-figure">
       <span class="k">주휴수당</span>
@@ -440,8 +441,8 @@
     if (insured && weekly >= 15 && monthly > 0) {
       var ins = insuranceFor(monthly, year);
       $("r-insurance").textContent = won(ins.total);
-      $("r-insurance-sub").textContent = (year === "2027" ? "2027년 국민연금 5.0% 적용" : "2026년 요율") +
-        " · 연금 " + Math.round(ins.pension / 1000) + "천";
+      $("r-insurance-sub").textContent = (year === "2027" ? "국민연금 5.0%" : "2026년 요율") +
+        " · 연금 " + won(ins.pension);
       $("r-net").textContent = won(monthly - ins.total);
     } else {
       $("r-insurance").textContent = "—";
@@ -527,10 +528,21 @@
     });
   }
 
+  function paintYearButtons() {
+    $("year-2026").setAttribute("aria-pressed", state.year === "2026" ? "true" : "false");
+    $("year-2027").setAttribute("aria-pressed", state.year === "2027" ? "true" : "false");
+  }
+
   function setYear(y) {
+    var prev = state.year;
+    var wageInput = $("wage");
+    var current = parseFloat(wageInput.value);
+    // 시급이 이전 연도 최저임금 그대로라면 새 연도 최저임금으로 맞춰 준다
+    if (prev !== y && current === MIN_WAGE[prev].hourly) {
+      wageInput.value = MIN_WAGE[y].hourly;
+    }
     state.year = y;
-    $("year-2026").setAttribute("aria-pressed", y === "2026" ? "true" : "false");
-    $("year-2027").setAttribute("aria-pressed", y === "2027" ? "true" : "false");
+    paintYearButtons();
     render();
   }
 
@@ -540,7 +552,10 @@
 
   Array.prototype.forEach.call(document.querySelectorAll("[data-wage]"), function (btn) {
     btn.addEventListener("click", function () {
+      var y = btn.getAttribute("data-year");
+      if (y) state.year = y; // 연도 버튼도 함께 맞춘다
       $("wage").value = btn.getAttribute("data-wage");
+      paintYearButtons();
       render();
     });
   });
@@ -560,7 +575,7 @@
   // 오늘 날짜로 적용 연도를 고른다 (2027-01-01부터 2027년 최저임금)
   (function initYear() {
     var now = new Date();
-    var current = now.getFullYear() === 2027 || (now.getFullYear() > 2027) ? "2027" : "2026";
+    var current = now.getFullYear() >= 2027 ? "2027" : "2026";
     state.year = current;
     $("wage").value = MIN_WAGE[current].hourly;
     setYear(current);
